@@ -27,9 +27,17 @@ if __name__=="__main__":
     plc = SimplePLC('192.168.1.131', slot=0)
     PLC_TAG ='M1908_IG_DETECT_INPUT'
     
-    # Check initial value
+    # Check initial value and reset to 0
     value = plc.read(PLC_TAG)
     print(f"Initial value: {value}")
+    
+    # Reset to 0 first (to ensure we can detect the change)
+    plc.write(PLC_TAG, 0)
+    time.sleep(0.1)  # Short delay to ensure write completes
+    
+    # Verify reset worked
+    reset_check = plc.read(PLC_TAG)
+    print(f"After reset to 0: {reset_check}")
     
     # Record start time for signal transmission
     start_time = time.time()
@@ -60,5 +68,14 @@ if __name__=="__main__":
                 print(f"✗ Timeout: No signal arrival for {max_wait_time} seconds")
                 break
         time.sleep(0.1)  # Polling at 100ms intervals
+    
+    # Reset to 0 after test is complete
+    print(f"\nTest complete. Resetting to 0...")
+    plc.write(PLC_TAG, 0)
+    time.sleep(0.1)
+    
+    # Verify reset
+    final_check = plc.read(PLC_TAG)
+    print(f"Final value after reset: {final_check}")
     
     plc.close()
